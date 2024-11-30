@@ -14,8 +14,9 @@ def encode_double(val) -> bytes:
     >>> encode_double(1.2).hex()
     '3ff3333333333333'
     """
-    data = b''
-    # todo
+    p = xdrlib.Packer()
+    p.pack_double(val)
+    data = p.get_buffer()
     return data
 
 def encode_int(val) -> bytes:
@@ -23,8 +24,9 @@ def encode_int(val) -> bytes:
     >>> encode_int(-1).hex()
     'ffffffff'
     """
-    data = b''
-    # todo
+    p = xdrlib.Packer()
+    p.pack_int(val)
+    data = p.get_buffer()
     return data
 
 def encode_uint(val) -> bytes:
@@ -32,8 +34,9 @@ def encode_uint(val) -> bytes:
     >>> encode_uint(10).hex()
     '0000000a'
     """
-    data = b''
-    # todo
+    p = xdrlib.Packer()
+    p.pack_uint(val)
+    data = p.get_buffer()
     return data
 
 def encode_bool(val : bool) -> bytes:
@@ -41,8 +44,9 @@ def encode_bool(val : bool) -> bytes:
     >>> encode_bool(True).hex()
     '00000001'
     """
-    data = b''
-    # todo
+    p = xdrlib.Packer()
+    p.pack_bool(val)
+    data = p.get_buffer()
     return data
 
 def encode_string(val: str) -> bytes:
@@ -50,8 +54,13 @@ def encode_string(val: str) -> bytes:
     >>> encode_string("hello").hex()
     '0000000568656c6c6f000000'
     """
-    data = b''
-    # todo
+    val_byte = val.encode('utf-8')
+    length = len(val_byte)
+
+    p = xdrlib.Packer()
+    p.pack_uint(length)
+    p.pack_fstring(length, val_byte)
+    data = p.get_buffer()
     return data
 
 def encode_two_int(val1, val2) -> bytes:
@@ -59,8 +68,10 @@ def encode_two_int(val1, val2) -> bytes:
     >>> encode_two_int(-1,2).hex()
     'ffffffff00000002'
     """
-    data = b''
-    # todo
+    p = xdrlib.Packer()
+    p.pack_int(val1)
+    p.pack_int(val2)
+    data = p.get_buffer()
     return data
 
 ###############################################
@@ -72,48 +83,56 @@ def decode_double(data : bytes):
     >>> msg = bytes.fromhex('3ff3333333333333') ; decode_double(msg)
     1.2
     """
-    # todo
-    return None
+    u = xdrlib.Unpacker(data)
+    val = u.unpack_double()
+    return val
 
 def decode_int(data : bytes):
     """
     >>> msg = bytes.fromhex('ffffffff') ; decode_int(msg)
     -1
     """
-    # todo
-    return None
+    u = xdrlib.Unpacker(data)
+    val = u.unpack_int()
+    return val
 
 def decode_uint(data : bytes):
     """
     >>> msg = bytes.fromhex('00000001') ; decode_uint(msg)
     1
     """
-    # todo
-    return None
+    u = xdrlib.Unpacker(data)
+    val = u.unpack_uint()
+    return val
 
 def decode_bool(data : bytes):
     """
     >>> msg = bytes.fromhex('00000001') ; decode_bool(msg)
     True
     """
-    # todo
-    return None
+    u = xdrlib.Unpacker(data)
+    val = u.unpack_bool()
+    return val
 
 def decode_string(data : bytes) -> str:
     """
     >>> msg = bytes.fromhex('0000000568656c6c6f000000') ; decode_string(msg)
     'hello'
     """
-    # todo
-    return None
+    u = xdrlib.Unpacker(data)
+    length = u.unpack_uint()
+    val = u.unpack_fstring(length)
+    return val.decode('utf-8')
 
 def decode_two_int(data):
     """
     >>> msg = bytes.fromhex('ffffffff00000002') ; decode_two_int(msg)
     (-1, 2)
     """
-    # todo
-    return None
+    u = xdrlib.Unpacker(data)
+    val1 = u.unpack_int()
+    val2 = u.unpack_int()
+    return val1, val2
 
 ###############################################
 ###                MAIN                     ###

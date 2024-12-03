@@ -82,13 +82,14 @@ def decode_call(msg : bytes):
 
     u = xdrlib.Unpacker(msg)
     xid = u.unpack_uint()
+    msgtype = u.unpack_uint()
     rpcvers = u.unpack_uint()
     prog = u.unpack_uint()
     vers = u.unpack_uint()
     proc = u.unpack_uint()
-    cred = [u.unpack_uint(), u.unpack_uint()]
-    verf = [u.unpack_uint(), u.unpack_uint()]
-    data = u.get_buffer()
+    cred = u.unpack_uint(), u.unpack_uint()
+    verf = u.unpack_uint(), u.unpack_uint()
+    data = u.get_buffer()[u.get_position():]
 
     return (xid, prog, vers, proc, data)
 
@@ -103,7 +104,15 @@ def decode_reply(msg):
     """
     xid = 0
     data = b''
-    # todo
+    u = xdrlib.Unpacker(msg)
+    xid = u.unpack_uint()
+    msgtype = u.unpack_uint()
+    reply_state = u.unpack_uint()
+    verf = u.unpack_uint(), u.unpack_uint()
+    accept_state = u.unpack_uint()
+    data = u.get_buffer()[u.get_position():]
+
+
     return (xid, data)
 
 ###############################################

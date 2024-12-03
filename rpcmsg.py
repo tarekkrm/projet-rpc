@@ -4,6 +4,7 @@
 # Author(s):
 
 import xdrlib
+from xdr import encode_uint, decode_uint
 
 ###############################################
 ###             RPC CONSTANTS               ###
@@ -27,7 +28,21 @@ def encode_call(xid, prog, vers, proc, data) -> bytes:
     '0000000100000000000000020000000100000001000000010000000000000000000000000000000041424344'
     """
     msg = b''
-    # todo
+    msg += encode_uint(xid)
+    msg += encode_uint(CALL)
+    msg += encode_uint(RPC_VERSION)
+    msg += encode_uint(prog)
+    msg += encode_uint(vers)
+    msg += encode_uint(proc)
+    msg += encode_uint(AUTH_NONE)
+    msg += encode_uint(0)
+    msg += encode_uint(AUTH_NONE)
+    msg += encode_uint(0)
+    msg += data
+
+    # padding_length = (4 - len(msg) % 4) % 4
+    # msg += b'\x00' * padding_length
+
     return msg
 
 ###############################################
@@ -40,7 +55,17 @@ def encode_reply(xid, data) -> bytes:
     '00000001000000010000000000000000000000000000000041424344'
     """
     msg = b''
-    # todo
+    msg += encode_uint(xid)
+    msg += encode_uint(REPLY)
+    msg += encode_uint(MSG_ACCEPTED)
+    msg += encode_uint(AUTH_NONE)
+    msg += encode_uint(0)
+    msg += encode_uint(SUCCESS)
+    msg += data
+
+    # padding_length = (4 - len(msg) % 4) % 4
+    # msg += b'\x00' * padding_length
+    
     return msg
 
 ###############################################
@@ -54,7 +79,17 @@ def decode_call(msg : bytes):
     """
     xid = prog = vers = proc = 0
     data = b''
-    # todo
+
+    u = xdrlib.Unpacker(msg)
+    xid = u.unpack_uint()
+    rpcvers = u.unpack_uint()
+    prog = u.unpack_uint()
+    vers = u.unpack_uint()
+    proc = u.unpack_uint()
+    cred = [u.unpack_uint(), u.unpack_uint()]
+    verf = [u.unpack_uint(), u.unpack_uint()]
+    data = u.get_buffer()
+
     return (xid, prog, vers, proc, data)
 
 ###############################################

@@ -16,15 +16,16 @@ MAXMSG = 1500
 ###                CALL UDP                 ###
 ###############################################
 
-import socket
 
 def call(host, port, xid, prog, vers, proc, args) -> bytes:
     try:
         result = b''
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.settimeout(2)
         msg = rpcmsg.encode_call(xid, prog, vers, proc, args)
         s.sendto(msg, (host, port))
-        result, _ = s.recvfrom(MAXMSG)
+        reply, _ = s.recvfrom(MAXMSG)
+        received_xid, result = rpcmsg.decode_reply(reply)
         return result
     except socket.error as e:
         print("Erreur:",e)
@@ -38,7 +39,14 @@ def call(host, port, xid, prog, vers, proc, args) -> bytes:
 ###############################################
 
 def reply(sserver, handle):
-    # todo
-    return
+    
+    try:
+        message, client_address = sserver.recvfrom(1500)  
+        xid, prog, vers, proc, args = rpcmsg.decode_call(message)
+        result = handle(xid, prog, vers, proc, args)
+        reply_message = rpcmsg.encode_reply(xid, result)
+        sserver.sendto(reply_message, client_address)
 
-# EOF
+    except Exception as e:
+        print("Erreur :", e)
+

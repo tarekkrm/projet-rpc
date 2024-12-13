@@ -39,14 +39,11 @@ def getport(xid, prog, vers) -> int:
         #GETADDR
         reply = rpcnet.call(RPCB_HOST, RPCB_PORT, xid, RPCB_PROG, RPCB_VERS, RPCBPROC_GETADDR, args)
         
-        if reply is None:
-            raise Exception("Aucune réponse reçue du service rpcbind")
-        
-        # Décodage de la réponse pour extraire l'adresse universelle
+        #décodage de la réponse pour extraire l'adresse universelle
         unpacker = xdrlib.Unpacker(reply)
         uaddr = unpacker.unpack_string().decode() 
         
-        # Conversion de l'adresse universelle en numéro de port
+        # conversion de l'adresse universelle en numéro de port
         ip_parts = uaddr.split('.')
         if len(ip_parts) == 6:
             port = int(ip_parts[4]) * 256 + int(ip_parts[5])
@@ -63,8 +60,8 @@ def getport(xid, prog, vers) -> int:
 def register(xid, prog, vers, port) -> bool:
     success = False
     try:
-        # Conversion du numéro de port en adresse universelle
-        uaddr = f"127.0.0.1.{port // 256}.{port % 256}"
+        #conversion du numéro de port en adresse universelle
+        uaddr = f"127.0.0.1.{port//256}.{port %256}"
         
         packer = xdrlib.Packer()
         packer.pack_uint(prog)
@@ -81,7 +78,7 @@ def register(xid, prog, vers, port) -> bool:
         success = unpacker.unpack_bool()
     
     except Exception as e:
-        print(f"Erreur:", e)
+        print("Erreur:", e)
     
     return success
 
@@ -102,9 +99,6 @@ def unregister(xid, prog, vers) -> bool:
         
         #UNSET
         reply = rpcnet.call(RPCB_HOST, RPCB_PORT, xid, RPCB_PROG, RPCB_VERS, RPCBPROC_UNSET, args)
-        
-        if reply is None:
-            raise Exception("Aucune réponse reçue du service rpcbind")
         
         unpacker = xdrlib.Unpacker(reply)
         success = unpacker.unpack_bool()

@@ -84,14 +84,16 @@ try:
 
     uaddr = f"127.0.0.1.{port //256}.{port % 256}"
     if not rpcbind.register(1, TEST_PROG, TEST_VERS, port):
-        print("Erreur : impossible d'enregistrer le programme auprès de rpcbind")
+        print("Erreur: impossible d'enregistrer le programme")
         sys.exit(1)
 
     while True:
         rpcnet.reply(sserver, handle)
 
-except KeyboardInterrupt:
-    print("\nArrêt du serveur...")
+except Exception as e:
+    print("Erreur: ", e)
+    sys.exit(1)
+
 finally:
     rpcbind.unregister(2, TEST_PROG, TEST_VERS)
     sserver.close()
